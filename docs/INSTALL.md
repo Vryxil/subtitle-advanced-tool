@@ -69,49 +69,31 @@ You can use the isolated Python environment described below.
 
 If your distribution does not provide `pysubs2` as a system package, you can install it using a Python virtual environment.
 
-Create an environment:
+Create the virtual environment:
 
 ```bash
 python3 -m venv ~/.local/share/subtitle-advanced-tool-venv
 ```
 
-Install the dependency:
+Install the required dependency:
 
 ```bash
 ~/.local/share/subtitle-advanced-tool-venv/bin/pip install -r requirements.txt
 ```
 
-For this method, the script must use the Python interpreter inside that environment.
-
-In the main script, replace the Python invocations:
+To run the application using this environment:
 
 ```bash
-python3 -c '
+PYTHON="$HOME/.local/share/subtitle-advanced-tool-venv/bin/python" subtitle-advanced-tool
 ```
 
-and:
-
-```bash
-python3 - "$IN_FILE" "$OUT_DIR_PATH" "$PURIFICAR" "$ESTILOS" "$SDH" "$FIX_PUNCT" << 'EOF'
-```
-
-with the following approach:
-
-Define this variable near the beginning of the script:
-
-```bash
-PYTHON="${PYTHON:-python3}"
-```
-
-Then use `"$PYTHON"` instead of `python3` in both locations.
-
-Run the script with:
+If you are running the script directly from its directory:
 
 ```bash
 PYTHON="$HOME/.local/share/subtitle-advanced-tool-venv/bin/python" bash subtitle-advanced-tool.sh
 ```
 
-This keeps the Python dependency isolated from system packages.
+This method keeps Python dependencies isolated from system packages and avoids modifying the distribution-managed Python installation.
 
 ## 5. Install the script system-wide
 
@@ -173,23 +155,61 @@ The program will search for MKV files and supported subtitle files in the curren
 
 ## 7. Configuration
 
-The output directory for extracted subtitles is configured in the main Bash script.
+### Output directory
 
-Find:
-
-```bash
-OUT_DIR="/home/your-user/Descargas"
-```
-
-Change it to your preferred destination.
-
-For example:
+Subtitle Advanced Tool stores extracted subtitles in:
 
 ```bash
-OUT_DIR="$HOME/Descargas"
+$HOME/Subtitle-Advanced-Tool
 ```
 
-The directory will be created automatically if it does not exist.
+The directory is automatically created if it does not exist.
+
+To change the destination, edit the `OUT_DIR` variable near the beginning of the main script:
+
+```bash
+OUT_DIR="$HOME/Subtitle-Advanced-Tool"
+mkdir -p "$OUT_DIR"
+```
+
+You can replace this path with any directory you prefer.
+
+### Language configuration
+
+Subtitle Advanced Tool automatically detects the system locale.
+
+Supported interface languages:
+
+- English (`en`)
+- Spanish (`es`)
+
+The application uses Spanish when the system locale is configured in Spanish. English is used by default for other languages.
+
+You can also manually override the detected language.
+
+Force English:
+
+```bash
+UI_LANG=en subtitle-advanced-tool
+```
+
+Force Spanish:
+
+```bash
+UI_LANG=es subtitle-advanced-tool
+```
+
+No additional packages are required for language selection.
+
+## Important file handling information
+
+Some subtitle processing operations modify or remove the original files.
+
+- ASS conversion deletes the original subtitle after successful conversion.
+- Subtitle cleaning and styling overwrite the existing subtitle file.
+- S-fix modifies the selected file directly.
+
+Always create backups before processing important subtitle files.
 
 ## Troubleshooting
 
