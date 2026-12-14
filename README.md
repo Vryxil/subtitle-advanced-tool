@@ -27,6 +27,35 @@ The project is primarily designed for anime subtitle workflows, but it can also 
 - Automatically suggest an episode number based on the filename.
 - Choose the output filename.
 
+## Languages
+
+Subtitle Advanced Tool automatically detects the system locale and selects the appropriate interface language.
+
+Currently supported languages:
+
+- English (`en`)
+- Spanish (`es`)
+
+Spanish is selected when the system locale is configured in Spanish. English is used by default for other languages.
+
+### Manual language selection
+
+You can override the automatic language detection by setting the `UI_LANG` environment variable.
+
+Force English:
+
+```bash
+UI_LANG=en subtitle-advanced-tool
+```
+
+Force Spanish:
+
+```bash
+UI_LANG=es subtitle-advanced-tool
+```
+
+No additional packages are required for language detection.
+
 ### Subtitle processing
 - Convert subtitle files to ASS.
 - Fix subtitle line-break formatting (S-fix).
@@ -99,21 +128,39 @@ Available operations depend on the subtitle format.
 
 ## Output directory
 
-The extraction destination is configured directly in the script.
-
-Find this line:
+Extracted subtitles are saved in the following directory:
 
 ```bash
-OUT_DIR="/home/your-user/Descargas"
+$HOME/Subtitle-Advanced-Tool
 ```
 
-You can change it to any directory you prefer.
+The directory is created automatically if it does not exist.
+
+To customize the output destination, edit the `OUT_DIR` variable near the beginning of the main script:
+
+```bash
+OUT_DIR="$HOME/Subtitle-Advanced-Tool"
+mkdir -p "$OUT_DIR"
+```
+
+You can replace the path with any directory you prefer.
 
 For example:
 
 ```bash
-OUT_DIR="$HOME/Descargas"
+OUT_DIR="$HOME/MySubtitles"
+mkdir -p "$OUT_DIR"
 ```
+
+## File modification warning
+
+Some operations modify subtitle files directly.
+
+- ASS conversion deletes the original file after successful conversion.
+- Subtitle cleaning and styling overwrite the existing file.
+- S-fix modifies the selected file in place.
+
+Always create backups before processing important subtitle files.
 
 ## Important notes
 
